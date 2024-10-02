@@ -473,5 +473,20 @@ In case of parameters, we need an intermediate object - created with `executor()
 
 # JSON Support
 
-TODO
+The Jackson modules `TypeModule`, `ObjectModule` and `ObjectDescriptorModule` can be used to add JSON serialization and deserialization support for type and object meta-data und object instances.
+
+Registering them with the object mapper will do the job.
+
+```Kotlin
+    @Bean
+    @Primary
+    fun objectMapper(): ObjectMapper {
+        return ObjectMapper()
+            .registerModule(ObjectDescriptorModule())
+            .registerModule(ObjectModule())
+            .registerModule(TypeModule())
+    }
+```
+
+
 
