@@ -53,7 +53,7 @@ try {
 
     // add relation
 
-    parent.relation("children").add(child)
+    parent.relation("children").add(child) // will adjust the paint relation automatically
 
 }
 finally {
@@ -118,7 +118,7 @@ val queryManager = manager.queryManager()
 
 manager.begin()
 try {
-    val query = manager.query<DataObject>("SELECT p.name FROM person AS p JOIN p.children as children WHERE children.name = :name")
+    val query = manager.query<Any::class.javaClass>("SELECT p.name FROM person AS p JOIN p.children as children WHERE children.name = :name")
 
     val queryResult = query.executor()
         .set("name", "Nika")
@@ -133,9 +133,10 @@ finally {
 ```
 # Solution design
 
-The solution is pretty straight forward. Entities are stored as a combination of two technical tables
+The solution is pretty straight forward. Entities are stored as a combination of three technical tables
 * `ENTITY` a table referencing the entity definition and a generated primary key
 * `PROPERTY` a table that will store single attributes of an entity
+* `RELATION` a bridge table that stores relation
 
 The property table defines the columns
 
@@ -148,7 +149,7 @@ and a number of columns that are able to store payload data with respect to the 
 * `INT_VALUE` a int value ( stores boolean values well )
 * `DOUBLE_VALUE` a floating point value
 
-In order to model relations, the property table has a reflexive relation that expresses relationships stpored in a bridge table.
+In order to model relations, the property table has a reflexive relation that expresses relationships stored in a bridge table `RELATION`.
 
 As the definition of an entity is known, the engine will know which attributes are stored in which columns.
 
@@ -165,32 +166,32 @@ Let's look at a simple query, that will read a single person.
     from
         PROPERTY p 
     where
-        p.ENTITY=?
+        p.ENTITY="person"
 ```
 
 After reading the result set, the engine will create the appropriate `DataObject` instance and store the appropriate values in the correct places.
 
-If we talk about queries, that code gets a little bit more complicated. Querying for an integer attribute "age" with the operator "=" will result in something like
+If we talk about queries, that code gets a little bit more complicated. Querying for an integer attribute "age" with the operator "=" and value 58 will result in something like
 ```Sql
 select
-        p1_0.ATTRIBUTE,
-        p1_0.ENTITY,
-        p1_0.DOUBLE_VALUE,
-        p1_0.INT_VALUE,
-        p1_0.STRING_VALUE,
-        p1_0.TYPE 
+        p.ATTRIBUTE,
+        p.ENTITY,
+        p.DOUBLE_VALUE,
+        p.INT_VALUE,
+        p.STRING_VALUE,
+        p.TYPE 
     from
-        PROPERTY p1_0 
+        PROPERTY p 
     where
-        p1_0.ENTITY in (
-            (select distinct p2_0.ENTITY 
-               from PROPERTY p2_0 
+        p.ENTITY in (
+            (select distinct p2.ENTITY 
+               from PROPERTY p2 
               where
-                    p2_0.TYPE=? 
-                    and p2_0.ATTRIBUTE=? 
-                    and p2_0.INT_VALUE=?)) 
+                    p2.TYPE="person" 
+                    and p2.ATTRIBUTE="age"
+                    and p2.INT_VALUE=58)) 
     order by
-        p1_0.ENTITY
+        p.ENTITY
 ```
 
 # Reference
@@ -469,4 +470,8 @@ val result = query.executor()
 ```
 
 In case of parameters, we need an intermediate object - created with `executor()` - that is able to set the named parameters!
+
+# JSON Support
+
+TODO
 
