@@ -369,6 +369,8 @@ The framework offers two distinct query possibilities
 
 You may be pretty familiar with the offered functionality since it looks pretty much like JPA :-)
 
+In both cases the framework will flush all objects to the database that may affect a query result!
+
 ### API
 
 Basis for query execution is the `QueryManager` that is able to create `Query` objects.
@@ -428,7 +430,7 @@ val query = queryManager
 val person = queryManager.from(objectManager.getDescriptor("person"))
 
 val query = queryManager
-              .create(Array<Any>::class.java)
+              .create(Array<Any>::class.java) // that's the generic return type
               .select(person.get("name))
               .from(person)
               .where(eq(person.get("name"), "Nika"))
