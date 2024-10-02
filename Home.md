@@ -121,7 +121,7 @@ try {
     val query = manager.query<DataObject>("SELECT p.name FROM person AS p JOIN p.children as children WHERE children.name = :name")
 
     val queryResult = query.executor()
-        .set("name", "NIka")
+        .set("name", "Nika")
         .execute()
         .getResultList()
 
@@ -444,7 +444,7 @@ val children = person.join("children")
 
 val query = queryManager
               .create(Array<Any>::class.java)
-              .select(person.get("name))
+              .select(person.get("name"))
               .from(person)
               .where(eq(children.get("name"), "Nika"))
 ```
