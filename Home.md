@@ -1,4 +1,4 @@
-# dORM
+# Introduction
 
 _dOrm_ is a complete dynamic orm ( Object Relational Mapper ), that doesn't require to setup custom table structures per entity but is able to map
 dynamic entities on a database based on a couple of technical tables only.
@@ -131,7 +131,7 @@ finally {
     manager.commit() // will update
 }
 ```
-## Solution design
+# Solution design
 
 The solution is pretty straight forward. Entities are stored as a combination of two technical tables
 * `ENTITY` a table referencing the entity definition and a generated primary key
@@ -195,9 +195,15 @@ select
 
 # Reference
 
-TODO
+## Type Definition
 
-## Types
+## Object Definition
 
-TODO
+## Lifecycle
+
+## Query
+
+### HQL
+
+### API
 
