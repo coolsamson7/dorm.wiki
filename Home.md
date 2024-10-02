@@ -363,9 +363,9 @@ The `DataObject` method
 
 ## Query
 
-The framework offers two dissing query possibilities
+The framework offers two distinct query possibilities
 * a functional query specification ( similar to the criteria api of JPA ) 
-* a string based specification ( similar to HQL ) 
+* a DSL based specification ( similar to HQL ) 
 
 You may be pretty familiar with the offered functionality since it looks pretty much like JPA :-)
 
@@ -390,7 +390,81 @@ Additional fluent methods will modify the query:
 * `fun from(root: AbstractFrom) : Query<T>`
 * `fun where(expression: ObjectExpression) : Query<T>`
 
+The starting point for expressions and select targets are object references suitable for query expressions which are created by calling 
+
+```queryManager.from(<object-descriptor>)```
+
+additional fluent methods can be used to reference
+* *attributes* by calling `get(<attribute-name>)`, or
+* *relations* by calling `join(<relation-name>)` 
+
+Predicates are expressed by the global functions 
+* `eq` equals
+* `ne` not equals
+* `lt` less than
+* `le` less or equal
+* `gt`´greater than
+* `ge` greater for equals
+
+and the logical predicates and `and `or`
+
+Let`s look at some examples
+
+**Example**: Object query
+
+```Kotlin
+val person = queryManager.from(objectManager.getDescriptor("person"))
+
+val query = queryManager
+              .create()
+              .select(person)
+              .from(person)
+              .where(eq(person("name"), "Nika"))
+```
+
+**Example**: Tuple query
+ 
+```Kotlin
+val person = queryManager.from(objectManager.getDescriptor("person"))
+
+val query = queryManager
+              .create(Array<Any>::class.java)
+              .select(person.get("name))
+              .from(person)
+              .where(eq(person.get("name"), "Nika"))
+```
+
+**Example**: join query
+ 
+```Kotlin
+val person = queryManager.from(objectManager.getDescriptor("person"))
+val children = person.join("children")
+
+val query = queryManager
+              .create(Array<Any>::class.java)
+              .select(person.get("name))
+              .from(person)
+              .where(eq(children.get("name"), "Nika"))
+```
+
 ### HQL
 
-TODO
+The DSL part is a subset of the JPA specification.
+
+**Example**:
+
+```Kotlin
+val query = objectManager.query<DataObject>(
+                    "SELECT p " +
+                    "  FROM person AS p " +
+                    "  JOIN p.children child" +
+                    "  WHERE child.name = :name")
+
+val result = query.executor()
+                .set("name", "Nika")
+                .execute()
+                .getResultList()
+```
+
+In case of parameters, we need an intermediate object - created with `executor()` - that is able to set the named parameters!
 
