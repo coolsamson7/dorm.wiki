@@ -118,7 +118,7 @@ val queryManager = manager.queryManager()
 
 manager.begin()
 try {
-    val query = manager.query<Any::class.javaClass>("SELECT p.name FROM person AS p JOIN p.children as children WHERE children.name = :name")
+    val query = manager.query<Any::class.java>("SELECT p.name FROM person AS p JOIN p.children as children WHERE children.name = :name")
 
     val queryResult = query.executor()
         .set("name", "Nika")
@@ -146,7 +146,7 @@ The property table defines the columns
 
 and a number of columns that are able to store payload data with respect to the supported low-level data types
 * `STRING_VALUE` a string value
-* `INT_VALUE` a int value ( stores boolean values well )
+* `INT_VALUE` a long value ( stores boolean values well )
 * `DOUBLE_VALUE` a floating point value
 
 In order to model relations, the property table has a reflexive relation that expresses relationships stored in a bridge table `RELATION`.
@@ -166,7 +166,7 @@ Let's look at a simple query, that will read a single person.
     from
         PROPERTY p 
     where
-        p.ENTITY="person"
+        p.ENTITY="person" and p.id=1
 ```
 
 After reading the result set, the engine will create the appropriate `DataObject` instance and store the appropriate values in the correct places.
@@ -287,7 +287,7 @@ Every object needs to be declared in the first step. The method
 
 creates a builder object, that is used to specify attributes and relations. A final `register()` call will finalize the specification.
 
-*Example*:
+**Example**:
 
 ```Kotlin
    objectManager.begin()
@@ -308,12 +308,12 @@ The `add` method is used to describe attributes or relations.
 
 **Attribute**
 
-The function `attribute(name: String)`will return a builder object that offers the methods
+The function `attribute(name: String)` will return a builder object that offers the methods
 * `type(type: Type<*>)` specifies the type
 
 *Relation*
 
-The function `relation(name: String)`will return a builder object that offers the methods
+The function `relation(name: String)` will return a builder object that offers the methods
 * `target(target: String)` specifies the target object of this relation by name
 * `inverse(inverse: String)` specifies the inverse relation name
 * `multiplicity(multiplicity: Multiplicity)` specifies the multiplicity of the relation, which is an enum containing `ZERO_OR_ONE`, `ONE`, `MANY`, `ZERO_OR_MANY`
@@ -331,16 +331,16 @@ the passed meta-data in turn can be fetched by calling
 
 ```findDescriptor(name: String)```
 
-the newly constructed object has a generated long primary key ( with the name "id" ) and is initialized by default values with respect to the datatypes
+the newly constructed object is an instance of the class `DataObject` which has a generated long primary key ( with the attribute name "id" ) and is initialized by default values with respect to the datatypes
 * `String`: empty string
 * `Boolean`: `false`
-* Numeric values: 0 ( or 0.0 ) 
+* Numeric values: `0` ( or `0.0` ) 
 * single valued relation: `null`
 * multi valued relation: empty set
 
 ### Access
 
-The operator `[]` is overloaded in order to access values.
+The `DataObject` operator `[]` is overloaded in order to access values.
 
 Be aware that the set operator will directly validate the passed value.
 
@@ -348,13 +348,13 @@ Accessing single value relations is also achieved by the operator. Only for mult
 
 ```relation(name: String) : MultiValuedRelation```
 
-which returns the internal relation object, which implements the `Set` interface.
+which casts to the internal relation object, which implements the `Set` interface.
 
 ### Update
 
-The operators are used to modify object values. Since the objects manager is aware of all *managed* objects, a `commit-operation will flush the necessary changes to update the database accordingly.
+The operators are used to modify object values. Since the objects manager is aware of all *managed* objects, a commit-operation will flush the necessary changes to update the database accordingly.
 
-In case of relations, all modifications will affect the inverse relations as well. For example, setting a value of a 1:n relation to `null` will remove itself from the inverse relation object. ( Something that hibernate was obviously not able to do )  
+In case of relations, all modifications will affect the inverse relations as well. For example, setting a value of a 1:n relation to `null` will remove the containing object from the inverse relation. ( Something that hibernate was obviously not able to do )  
 
 ### Delete
 
@@ -406,10 +406,10 @@ Predicates are expressed by the global functions
 * `ne` not equals
 * `lt` less than
 * `le` less or equal
-* `gt`´greater than
+* `gt` greater than
 * `ge` greater for equals
 
-and the logical predicates and `and `or`
+and the logical predicates `and` and `or`
 
 Let`s look at some examples
 
