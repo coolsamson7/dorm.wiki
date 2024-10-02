@@ -367,9 +367,30 @@ The framework offers two dissing query possibilities
 * a functional query specification ( similar to the criteria api of JPA ) 
 * a string based specification ( similar to HQL ) 
 
+You may be pretty familiar with the offered functionality since it looks pretty much like JPA :-)
+
 ### API
+
+Basis for query execution is the `QueryManager` that is able to create `Query` objects.
+
+**Example**: 
+
+```Kotlin
+   val queryManager = objectManager.queryManager()
+   val query = queryManager.create() // this will create a `Query<DataObject>` returning `DataObject`s
+
+   ...
+
+   val result = query.execute().getResultList()
+```
+
+Additional fluent methods will modify the query:
+
+* `fun select(vararg path: ObjectPath) : Query<T>`
+* `fun from(root: AbstractFrom) : Query<T>`
+* `fun where(expression: ObjectExpression) : Query<T>`
 
 ### HQL
 
-
+TODO
 
