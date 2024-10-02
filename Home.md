@@ -197,6 +197,71 @@ select
 
 ## Type Definition
 
+Attribute definitions rely on a type concept that specifies base types ( e.g. integer vs. string ) including possible constraints.
+
+The abstract base class
+
+```Kotlin
+abstract class Type<T:Any>(val baseType: Class<T>) 
+```
+
+covers the information including a list of tests that will be executed, while validating a value. These tests are specified with a fluent syntax using methods of the base class and derived classes, which cover all Kotlin types, which are
+* `BooleanType`
+* `CharacterType`
+* `StringType`
+* `ShortType`
+* `IntType`
+* `LongType`
+* `FloatType`
+* `DoubleType`
+
+Corresponding global functions - e.g. * `int()` - are defined that instantiate a new instance.
+
+### Constraint Specification
+
+
+* `seal()` disallows any additional constraint specifications.
+
+**Base Constraints**
+
+* `required()` specifies that `null`s are not allowed
+* `optional()` specifies that `null`s are allowed
+
+**String Constraints**
+
+* `fun length(length: Int) : StringType` specifies the maximum length
+* `fun matches(expression: String) : StringType` specifies a regular expression that needs to match
+
+**Boolean Constraints**
+
+*`fun isTrue() : BooleanType ` only accepts `true`
+*`fun isFalse() : BooleanType ` only accepts `false`
+
+**Character Constraints**
+
+**Numeric Constraints**
+
+* `fun min(min: <Numeric>) : <Numeric>Type` the minimum value
+* `fun max(max: <Numeric>) : <Numeric>Type` the maximum value
+* `fun lessThan(min: <Numeric>) : <Numeric>Type` the value needs to be < the passed value
+* `fun lessEqual(min: <Numeric>) : <Numeric>Type` the value needs to be <= the passed value
+* `fun greaterThan(min: <Numeric>) : <Numeric>Type` the value needs to be > the passed value
+* `fun greaterEqual(min: <Numeric>) : <Numeric>Type` the value needs to be >= the passed value
+
+### Validation
+
+Two main methods are implemented
+* `validate(obj: Any)`
+   validates the passed value and throws a `ValidationError` if at least one test fails.
+* `isValid(obj: Any) : Boolean`
+   returns `true`, if the value is valid, `false` otherwise
+
+The ´ValidationError´ includes a list of violations, that contain
+* `type: Class<Any>` the expected base type
+* `name: String` the violated constraint which is always the same as the called methods ( e.g. ´lessThan´) 
+* `parameter: Any?` any parameter passed to the constraint
+* `value: Any` the actual value
+
 ## Object Definition
 
 ## Lifecycle
