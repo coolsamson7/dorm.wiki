@@ -243,10 +243,10 @@ Corresponding global functions - e.g. * `int()` - are defined that instantiate a
 
 * `fun min(min: <Numeric>) : <Numeric>Type` the minimum value
 * `fun max(max: <Numeric>) : <Numeric>Type` the maximum value
-* `fun lessThan(min: <Numeric>) : <Numeric>Type` the value needs to be < the passed value
-* `fun lessEqual(min: <Numeric>) : <Numeric>Type` the value needs to be <= the passed value
-* `fun greaterThan(min: <Numeric>) : <Numeric>Type` the value needs to be > the passed value
-* `fun greaterEqual(min: <Numeric>) : <Numeric>Type` the value needs to be >= the passed value
+* `fun lessThan(min: <Numeric>) : <Numeric>Type` the value needs to be `<` the passed value
+* `fun lessEqual(min: <Numeric>) : <Numeric>Type` the value needs to be `<=` the passed value
+* `fun greaterThan(min: <Numeric>) : <Numeric>Type` the value needs to be `>` the passed value
+* `fun greaterEqual(min: <Numeric>) : <Numeric>Type` the value needs to be `>=` the passed value
 
 ### Validation
 
@@ -262,13 +262,114 @@ The ´ValidationError´ includes a list of violations, that contain
 * `parameter: Any?` any parameter passed to the constraint
 * `value: Any` the actual value
 
+## `ObjectManager`
+
+The main class that controls the object meta-data and the lifecycle of objects is the class 
+
+`Objectmanager`
+
+that is a regular spring component and can be injected.
+
+## Transaction Management
+
+All operations - both meta-data and object related - need to be executed within a transaction. The `ObjectManager` offers the appropriate methods 
+
+* `begin()` start a new transaction
+* `commit()` commits a running transaction and flushes all required database changes
+* `rollback()` rollbacks a running transaction
+
 ## Object Definition
+
+Every object needs to be declared in the first step. The method
+
+`type(name: String)`
+
+creates a builder object, that is used to specify attributes and relations. A final `register()` call will finalize the specification.
+
+*Example*:
+
+```Kotlin
+   objectManager.begin()
+
+   try {
+      objectManager.type("person")
+         .add(attribute("name").type(string()))
+         .add(attribute("age").type(int()))
+
+      objectManager.commit()
+   }
+   catch(error: Error) {
+      objectManager.rollback() // can happen, for example if the object is already registered
+   }
+
+```
+The `add` method is used to describe attributes or relations.
+
+**Attribute**
+
+The function `attribute(name: String)`will return a builder object that offers the methods
+* `type(type: Type<*>)` specifies the type
+
+*Relation*
+
+The function `relation(name: String)`will return a builder object that offers the methods
+* `target(target: String)` specifies the target object of this relation by name
+* `inverse(inverse: String)` specifies the inverse relation name
+* `multiplicity(multiplicity: Multiplicity)` specifies the multiplicity of the relation, which is an enum containing `ZERO_OR_ONE`, `ONE`, `MANY`, `ZERO_OR_MANY`
+* `cascade(cascade: Cascade)` specifies cascading effect. Currently this is only the enum value `DELETE` which is required in case of an aggregation.
 
 ## Lifecycle
 
+## Create
+
+Objects are created via the `ObjectManager` method
+
+```create(descriptor: ObjectDescriptor)```
+
+the passed meta-data in turn can be fetched by calling
+
+```findDescriptor(name: String)```
+
+the newly constructed object has a generated long primary key ( with the name "id" ) and is initialized by default values with respect to the datatypes
+* `String`: empty string
+* `Boolean`: `false`
+* Numeric values: 0 ( or 0.0 ) 
+* single valued relation: `null`
+* multi valued relation: empty set
+
+### Access
+
+The operator `[]` is overloaded in order to access values.
+
+Be aware that the set operator will directly validate the passed value.
+
+Accessing single value relations is also achieved by the operator. Only for multi value relation we need another method
+
+```relation(name: String) : MultiValuedRelation```
+
+which returns the internal relation object, which implements the `Set` interface.
+
+### Update
+
+The operators are used to modify object values. Since the objects manager is aware of all *managed* objects, a `commit-operation will flush the necessary changes to update the database accordingly.
+
+In case of relations, all modifications will affect the inverse relations as well. For example, setting a value of a 1:n relation to `null` will remove itself from the inverse relation object. ( Something that hibernate was obviously not able to do )  
+
+### Delete
+
+The `DataObject` method
+
+```delete()``` marks the object for deletion, which will be executed while committing the transaction. The delete operation may cascade on relations, if they are marked with the `DELETE` cascade mode.
+
 ## Query
+
+The framework offers two dissing query possibilities
+* a functional query specification ( similar to the criteria api of JPA ) 
+* a string based specification ( similar to HQL ) 
+
+### API
 
 ### HQL
 
-### API
+
 
