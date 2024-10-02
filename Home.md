@@ -216,7 +216,7 @@ covers the information including a list of tests that will be executed, while va
 * `FloatType`
 * `DoubleType`
 
-Corresponding global functions - e.g. * `int()` - are defined that instantiate a new instance.
+Corresponding global functions - e.g. `int()`, `string()`, ... - are defined that instantiate a new instance.
 
 ### Constraint Specification
 
