@@ -252,15 +252,15 @@ Corresponding global functions - e.g. `int()`, `string()`, ... - are defined tha
 ### Validation
 
 Two main methods are implemented
-* `validate(obj: Any)`
+* `validate(obj: Any)`  
    validates the passed value and throws a `ValidationError` if at least one test fails.
-* `isValid(obj: Any) : Boolean`
+* `isValid(obj: Any) : Boolean`  
    returns `true`, if the value is valid, `false` otherwise
 
-The ´ValidationError´ includes a list of violations, that contain
+The `ValidationError` includes a list of violations, that contain
 * `type: Class<Any>` the expected base type
 * `name: String` the violated constraint which is always the same as the called methods ( e.g. ´lessThan´) 
-* `parameter: Any?` any parameter passed to the constraint
+* `parameter: Any?` any parameter passed to the constraint, e.g. a max value
 * `value: Any` the actual value
 
 ## `ObjectManager`
@@ -335,12 +335,12 @@ the newly constructed object is an instance of the class `DataObject` which has 
 * `String`: empty string
 * `Boolean`: `false`
 * Numeric values: `0` ( or `0.0` ) 
-* single valued relation: `null`
-* multi valued relation: empty set
+* object reference: `null`
+* relation: empty set object ( instance of `MultiValuedRelation`)
 
 ### Access
 
-The `DataObject` operator `[]` is overloaded in order to access values.
+The `DataObject` operator `[]` is overloaded in order to access and modify values.
 
 Be aware that the set operator will directly validate the passed value.
 
