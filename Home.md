@@ -23,7 +23,7 @@ specify an entity by defining the attributes including type and type constraint 
 ```Kotlin
 personDescriptor = manager.type("person")
    .add(attribute("name").type(string().length(100))) // string with length constraint
-   .add(attribute("age")type(int().greaterThan(0)))
+   .add(attribute("age").type(int().greaterThan(0)))
    .add(relation("parents").target("person").multiplicity(Multiplicity.ONE_OR_MANY).inverse("children"))
    .add(relation("children").target("person").multiplicity(Multiplicity.ZERO_OR_MANY).inverse("parents"))
 
@@ -53,7 +53,7 @@ try {
 
     // add relation
 
-    parent.relation("children").add(child) // will adjust the paint relation automatically
+    parent.relation("children").add(child) // will adjust the inverse parent relation automatically
 
 }
 finally {
