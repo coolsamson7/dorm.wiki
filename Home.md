@@ -235,8 +235,8 @@ Corresponding global functions - e.g. `int()`, `string()`, ... - are defined tha
 
 **Boolean Constraints**
 
-*`fun isTrue() : BooleanType ` only accepts `true`
-*`fun isFalse() : BooleanType ` only accepts `false`
+* `fun isTrue() : BooleanType ` only accepts `true`
+* `fun isFalse() : BooleanType ` only accepts `false`
 
 **Character Constraints**
 
