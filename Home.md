@@ -432,7 +432,7 @@ val person = queryManager.from(objectManager.getDescriptor("person"))
 
 val query = queryManager
               .create(Array<Any>::class.java) // that's the generic return type
-              .select(person.get("name))
+              .select(person.get("name“))
               .from(person)
               .where(eq(person.get("name"), "Nika"))
 ```
