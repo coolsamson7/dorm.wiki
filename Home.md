@@ -471,6 +471,18 @@ val result = query.executor()
 
 In case of parameters, we need an intermediate object - created with `executor()` - that is able to set the named parameters!
 
+## Missing query features
+
+A lot of features are still missing, although some of them would be easy to implement
+* no functions ( upper, lower, ...) 
+* no relations possible in the select clause ( e.g. "select p.children from ..." ) 
+* no implicit joins ( e.g. "select p.children.name from ..." ) 
+* ...
+
+The task is not that hard, since we internally rely on jpa as well and in many cases would only have to add the missing functional parts ( as well as in the parser, which is based on the original jpa antler grammar, btw. ) and map them 1:1 on the criteria api.
+
+I'll invest time as someone is using and requesting it :-)
+
 # JSON Support
 
 The Jackson modules `TypeModule`, `ObjectModule` and `ObjectDescriptorModule` can be used to add JSON serialization and deserialization support for type and object meta-data und object instances.
@@ -487,6 +499,10 @@ Registering them with the object mapper will do the job.
             .registerModule(TypeModule())
     }
 ```
+
+Some remarks on the logic:
+* the serializer requires a running transaction and is able to cope with cycles, and will insert `{ @ref: <ref> }` objects.
+* the deserializer will create its own transaction and will overwrite or create objects on the fly.
 
 
 
