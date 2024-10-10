@@ -638,7 +638,7 @@ type Mutation {
 
 As seen in the schema, you can query objects using all comparisons possible on all properties, which are either attributes or relations, including the possibility to add more complex `and` and `or` combinations.
 
-Example:
+Example: A query joining a relation
 
 ```GraphQL
 query sampleQuery {
@@ -657,15 +657,15 @@ query sampleQuery {
 }
 ```
 
-Example:
+Example: `and` combination
 
 ```GraphQL
 query sampleQuery {
    Person (
       where: and: [
-{
-         father: {name: {eq: "Andi"}}
-      }
+        { father: {name: {eq: "Andi"}}}
+        { age: {gt: 10}}
+      ]
     ) {    
       id
       name
@@ -678,6 +678,70 @@ query sampleQuery {
 ```
 
 ## Mutations
+
+### Create
+
+Example: 
+
+```GraphQL
+mutation {
+    createPerson(input: {
+        age: 59, 
+        name: "Sammy",
+        father: {id: 1}
+        }) {
+        id
+        name
+        father {
+            id
+            name
+        }
+    }
+}
+```
+
+### Update
+
+Example: Single update
+
+```GraphQL
+mutation {
+    updatePerson(
+       input: { id: 1, age: 59, firstName: "Andi", name: "Ernst" }) {
+        id
+        name
+        firstName
+    }
+}
+```
+
+Example: Bulk update
+
+```GraphQL
+mutation {
+    updatePersons(
+       where: {age: {gt: 10}}, 
+       input: { firstName: "Andi" }) {
+        id
+        name
+        firstName
+    }
+}
+```
+
+### Delete
+
+Example: 
+
+```GraphQL
+mutation {
+    deletePersons(where: {
+        age: {gt: 50}
+        }) {
+        count
+    }
+}
+```
 
 
 
