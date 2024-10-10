@@ -625,6 +625,7 @@ Example: Let's take the `Person` example
 ```GraphQL
 type Person {
   id: Int
+  versionCounter: Int
   name: String
   age: Int
   children: [Person]
@@ -640,12 +641,14 @@ input PersonInput {
 }
 
 input PersonFilter {
-  age: IntFilter
   and: [PersonFilter]
-  father: PersonFilter
+  or: [PersonFilter]
+
   id: IntFilter
   name: StringFilter
-  or: [PersonFilter]
+  age: IntFilter
+  
+  father: PersonFilter
 }
 
 type Query {
