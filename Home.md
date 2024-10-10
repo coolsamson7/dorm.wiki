@@ -311,7 +311,7 @@ The `add` method is used to describe attributes or relations.
 The function `attribute(name: String)` will return a builder object that offers the methods
 * `type(type: Type<*>)` specifies the type
 
-*Relation*
+**Relation**
 
 The function `relation(name: String)` will return a builder object that offers the methods
 * `target(target: String)` specifies the target object of this relation by name
@@ -319,6 +319,32 @@ The function `relation(name: String)` will return a builder object that offers t
 * `multiplicity(multiplicity: Multiplicity)` specifies the multiplicity of the relation, which is an enum containing `ZERO_OR_ONE`, `ONE`, `MANY`, `ZERO_OR_MANY`
 * `cascade(cascade: Cascade)` specifies cascading effect. Currently this is only the enum value `DELETE` which is required in case of an aggregation.
 
+Three technical attributes are added automatically
+* `id` a generated int id 
+* `versionCounter` a version counter used for optimistic locking
+* `entityStatus`
+
+The entity status in turn consists of
+* `created`  the date and time of creation ( a `LocalDateTime` )
+* `createdBy` the user that created the object
+* `modified` the date and time of modification ( a `LocalDateTime` )
+* `modifiedBy` the user that modified the object
+
+In order to reference the session user, a `SessionContext` has to be added to the spring context, that is initialized with the interface `SessionProvider`.
+
+```Kotlin
+interface SessionContextProvider {
+    fun getUser() : String
+}
+```
+
+Example:
+
+```Kotlin
+@Component
+class DummySessionContext : SessionContext(DummySessionContextProvider("me")) {}
+
+```
 ## Lifecycle
 
 ## Create
