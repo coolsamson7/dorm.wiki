@@ -769,5 +769,45 @@ mutation {
 }
 ```
 
+# Spring Setup
+
+As both the core and the GraphQL part are simple spring beans, the setup consists more or less of providing the necessary spring environment for jpa and the web-part, and a minimal configuration consisting of adding the session context and referencing a configuration class.
+
+Example:
+
+```Kotlin
+@Component
+class DummySessionContext : SessionContext(DummySessionContextProvider("me")) {}
+
+@Configuration()
+@ComponentScan
+@Import(DORMConfiguration::class)
+class ApplicationConfiguration {
+    @Autowired
+    lateinit var objectManager: ObjectManager
+
+    @PostConstruct
+    fun createData() {
+        TestData(objectManager)
+    }
+}
+
+@SpringBootApplication
+class DORMApplication {
+    companion object {
+        @JvmStatic
+        fun main(args: Array<String>) {
+            SpringApplication.run(DORMApplication::class.java, *args)
+        }
+    }
+}
+```
+
+If the `graphql` module is referenced, the graphql endpoint will also be created.
+
+Check the code of the [demo application](https://github.com/coolsamson7/dorm/blob/main/dorm/demo-application/src/main/kotlin/org/sirius/application/DORMApplication.kt) 
+
+
+
 
 
