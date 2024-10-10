@@ -1,7 +1,6 @@
 # Introduction
 
-_dOrm_ is a complete dynamic orm ( Object Relational Mapper ), that doesn't require to setup custom table structures per entity but is able to map
-dynamic entities on a database based on a couple of technical tables only.
+_dORM_ is a complete dynamic ORM( Object Relational Mapper ), that doesn't require to setup custom table structures per entity but is able to map dynamic entities on a database based on a couple of technical tables only.
 
 ## What's the problem anyway...
 
@@ -9,11 +8,12 @@ Before we describe the solution, let's figure out what the problem is....
 
 Typical applications use the normal ORMs that persist entities on table structures that are known at compile time predefined in the underlying dbms. 
 While this is fine for most cases, there are some situations, where we need to configure entities dynamically.
-Think of a custom workflow definition ( e.g. with Camunda ) that wants to persist some complex internal state, which is not known upfront.
+Think of a custom workflow definition ( e.g. with Camunda ) that wants to persist some complex internal state, which is not known upfront but will be configured during runtime.
 
 Exactly this problem is solved by the current implementation.
 
 ## Sample 
+
 Let's look a simple example first:
 
 Assuming we have an injected `ObjectManager` which is responsible for transaction and object lifecycle management, we are able to
@@ -503,6 +503,181 @@ Registering them with the object mapper will do the job.
 Some remarks on the logic:
 * the serializer requires a running transaction and is able to cope with cycles, and will insert `{ @ref: <ref> }` objects.
 * the deserializer will create its own transaction and will overwrite or create objects on the fly.
+
+# GraphQL
+
+As i implemented the JSON serializer / deserializer i was not that happy with the handling of relations and thought i could give GraphQL a try. 
+It turned out to be pretty straight forward with the help of the java framework [GraphQL](https://www.graphql-java.com).
+
+The maven module `dorm/graphql` sits on top of the `dorm/core` module and transforms all object definitions to a dynamic GraphQL schema.
+
+With the integrated `graphql` endpoint it will serve all queries and mutations.
+
+## Schema Creation
+
+As a first step, a number of technical schema artifacts are created.
+
+```GraphQL
+type OperationResult {
+  count: Int
+}
+
+input FloatFilter {
+  eq: Float
+  ge: Float
+  gt: Float
+  le: Float
+  lt: Float
+  ne: Float
+}
+
+input IntFilter {
+  eq: Int
+  ge: Int
+  gt: Int
+  le: Int
+  lt: Int
+  ne: Int
+}
+
+input DateFilter {
+  eq: DateTime
+  ge: DateTime
+  gt: DateTime
+  le: DateTime
+  lt: DateTime
+  ne: DateTime
+}
+
+input StringFilter {
+  eq: String
+  ne: String
+}
+
+input BooleanFilter {
+  eq: Boolean
+  ne: Boolean
+}
+```
+
+For every found object definitions <object>, it will create
+
+```GraphQL
+type <object> {
+    <property>: <type>
+}
+
+type <object>Input {
+   <property>: <type>
+}
+
+type <object>Filter {
+   and: [<object>Filter])
+   or: [<object>Filter])
+
+   <property>: <property-type>Filter
+}
+```
+
+and as the overall result:
+
+```GraphQL
+type Query {
+  <object>(where: <objectFilter): [<object-type>]
+}
+
+type Mutation {
+  create<object(input: <object>Input): <object>
+  delete<object>s(where: <object>Filter): OperationResult
+  update<object(input: <object>Input): <object>
+  update<objects(input: <object>Input, where:<object>Filter): [<object>]
+}
+```
+
+Example: Let's take the `Person` example
+
+```GraphQL
+type Person {
+  id: Int
+  name: String
+  age: Int
+  children: [Person]
+  father: Person
+}
+
+input PersonInput {
+  id: Int
+  name: String
+  age: Int
+  children: [PersonInput]
+  father: PersonInput
+}
+
+input PersonFilter {
+  age: IntFilter
+  and: [PersonFilter]
+  father: PersonFilter
+  id: IntFilter
+  name: StringFilter
+  or: [PersonFilter]
+}
+
+type Query {
+  Person(where: PersonFilter): [Person]
+}
+
+type Mutation {
+  createPerson(input: PersonInput): Person
+  deletePersons(where: PersonFilter): OperationResult
+  updatePerson(input: PersonInput): Person
+  updatePersons(input: PersonInput, where: PersonFilter): [Person]
+}
+```
+
+## Queries
+
+As seen in the schema, you can query objects using all comparisons possible on all properties, which are either attributes or relations, including the possibility to add more complex `and` and `or` combinations.
+
+Example:
+
+```GraphQL
+query sampleQuery {
+   Person (
+      where: {
+         father: {name: {eq: "Andi"}}
+      }
+    ) {    
+      id
+      name
+      father {
+         id
+         name
+      }
+   }
+}
+```
+
+Example:
+
+```GraphQL
+query sampleQuery {
+   Person (
+      where: and: [
+{
+         father: {name: {eq: "Andi"}}
+      }
+    ) {    
+      id
+      name
+      father {
+         id
+         name
+      }
+   }
+}
+```
+
+## Mutations
 
 
 
