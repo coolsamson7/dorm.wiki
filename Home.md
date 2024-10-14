@@ -691,10 +691,10 @@ Example: `and` combination
 ```GraphQL
 query sampleQuery {
    Person (
-      where: and: [
+      where: { and: [
         { father: {name: {eq: "Andi"}}}
         { age: {gt: 10}}
-      ]
+      ]}
     ) {    
       id
       name
